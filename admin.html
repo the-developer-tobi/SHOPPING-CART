@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopping Cart Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172554}
+header{background:#123c83;color:white;padding:22px}
+main{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 15px #0001}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5e1;border-radius:8px}
+button{padding:12px 18px;border:0;border-radius:8px;background:#1764ce;color:white;font-weight:bold;margin:5px;cursor:pointer}
+.delete{background:#dc3545}
+.product{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:9px}
+small{color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h2>SHOPPING CART</h2>
+<p>Admin Dashboard</p>
+</header>
+<main>
+<div class="card">
+<h2>Add / Edit Product</h2>
+<input id="name" placeholder="Product Name">
+<input id="price" type="number" placeholder="Price (₹)">
+<input id="image" placeholder="Image URL">
+<button onclick="saveProduct()">Save Product</button>
+<button onclick="clearForm()">Clear</button>
+<p id="message"></p>
+</div>
+<div class="card">
+<h2>Products Management</h2>
+<div id="products"></div>
+</div>
+</main>
+<script>
+let products=JSON.parse(localStorage.getItem("shoppingProducts")||"[]");
+let editIndex=-1;
+
+function displayProducts(){
+ document.getElementById("products").innerHTML="";
+ if(!products.length){
+ document.getElementById("products").innerHTML="<p>No products added yet.</p>";
+ return;
+ }
+ products.forEach((p,i)=>{
+ document.getElementById("products").innerHTML+=`
+ <div class="product">
+ <b>${escapeHTML(p.name)}</b><br>
+ ₹${Number(p.price).toLocaleString("en-IN")}<br>
+ <small>${escapeHTML(p.image||"No image")}</small><br>
+ <button onclick="editProduct(${i})">Edit</button>
+ <button class="delete" onclick="deleteProduct(${i})">Delete</button>
+ </div>`;
+ });
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function saveProduct(){
+ let name=document.getElementById("name").value.trim();
+ let price=Number(document.getElementById("price").value);
+ let image=document.getElementById("image").value.trim();
+ if(!name||!price||price<0){
+ alert("Enter a valid product name and price");
+ return;
+ }
+ let item={name,price,image};
+ if(editIndex===-1)products.push(item);
+ else products[editIndex]=item;
+ localStorage.setItem("shoppingProducts",JSON.stringify(products));
+ clearForm();
+ displayProducts();
+ document.getElementById("message").textContent="Product saved!";
+}
+function editProduct(i){
+ let p=products[i];
+ document.getElementById("name").value=p.name;
+ document.getElementById("price").value=p.price;
+ document.getElementById("image").value=p.image||"";
+ editIndex=i;
+}
+function deleteProduct(i){
+ if(!confirm("Delete this product?"))return;
+ products.splice(i,1);
+ localStorage.setItem("shoppingProducts",JSON.stringify(products));
+ displayProducts();
+}
+function clearForm(){
+ document.getElementById("name").value="";
+ document.getElementById("price").value="";
+ document.getElementById("image").value="";
+ editIndex=-1;
+}
+displayProducts();
+</script>
+</body>
+</html>
